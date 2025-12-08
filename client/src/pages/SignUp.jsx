@@ -10,26 +10,12 @@ function SignUp() {
         email: '',
         password: '',
         confirmPassword: '',
-        agency_id: '',
         role: 'AGENCY_USER'
     });
-    const [agencies, setAgencies] = useState([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const { register } = useAuth();
     const navigate = useNavigate();
-
-    useEffect(() => {
-        // Fetch agencies for dropdown (public endpoint needed)
-        // For now, we'll use a placeholder
-        // In production, you'd want a public endpoint to list agencies
-        setAgencies([
-            { id: 1, name: 'Maharashtra Public Works Department' },
-            { id: 2, name: 'Mumbai Circle' },
-            { id: 3, name: 'Pune Circle' },
-            { id: 4, name: 'Mumbai Division 1' }
-        ]);
-    }, []);
 
     const handleChange = (e) => {
         setFormData({
@@ -60,7 +46,7 @@ function SignUp() {
                 formData.name,
                 formData.email,
                 formData.password,
-                parseInt(formData.agency_id),
+                1, // Default agency ID
                 formData.role
             );
             navigate('/dashboard');
@@ -109,23 +95,7 @@ function SignUp() {
                         />
                     </div>
 
-                    <div className="form-group">
-                        <label htmlFor="agency_id">Agency</label>
-                        <select
-                            id="agency_id"
-                            name="agency_id"
-                            value={formData.agency_id}
-                            onChange={handleChange}
-                            required
-                        >
-                            <option value="">Select your agency</option>
-                            {agencies.map(agency => (
-                                <option key={agency.id} value={agency.id}>
-                                    {agency.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+
 
                     <div className="form-group">
                         <label htmlFor="role">Role</label>

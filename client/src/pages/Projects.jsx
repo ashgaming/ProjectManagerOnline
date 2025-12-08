@@ -6,6 +6,7 @@ import './Projects.css';
 function Projects() {
     const [projects, setProjects] = useState([]);
     const [schemes, setSchemes] = useState([]);
+    const [agencies, setAgencies] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [showUploadModal, setShowUploadModal] = useState(false);
@@ -13,6 +14,7 @@ function Projects() {
     const [editingProject, setEditingProject] = useState(null);
     const [formData, setFormData] = useState({
         scheme_id: '',
+        agency_id: '',
         name_english: '',
         name_marathi: '',
         work_id: '',
@@ -29,12 +31,14 @@ function Projects() {
 
     const loadData = async () => {
         try {
-            const [projectsData, schemesData] = await Promise.all([
+            const [projectsData, schemesData, agenciesData] = await Promise.all([
                 api.getProjects(),
-                api.getSchemes()
+                api.getSchemes(),
+                api.getAgencies()
             ]);
             setProjects(projectsData);
             setSchemes(schemesData);
+            setAgencies(agenciesData);
         } catch (error) {
             console.error('Error loading data:', error);
         } finally {
@@ -68,6 +72,7 @@ function Projects() {
             setEditingProject(null);
             setFormData({
                 scheme_id: '',
+                agency_id: '',
                 name_english: '',
                 name_marathi: '',
                 work_id: '',
@@ -88,6 +93,7 @@ function Projects() {
         setEditingProject(project);
         setFormData({
             scheme_id: project.scheme_id || '',
+            agency_id: project.agency_id || '',
             name_english: project.name_english || '',
             name_marathi: project.name_marathi || '',
             work_id: project.work_id || '',
@@ -172,6 +178,7 @@ function Projects() {
                         setEditingProject(null);
                         setFormData({
                             scheme_id: '',
+                            agency_id: '',
                             name_english: '',
                             name_marathi: '',
                             work_id: '',
@@ -198,6 +205,7 @@ function Projects() {
                                 <th>Tender Number</th>
                                 <th>Estimated Cost</th>
                                 <th>Scheme</th>
+                                <th>Agency</th>
                                 <th>Status</th>
                                 <th>FDs</th>
                                 <th>Bills</th>
@@ -219,6 +227,7 @@ function Projects() {
                                     <td>{project.tender_number || '-'}</td>
                                     <td>{project.estimated_cost ? formatCurrency(project.estimated_cost) : '-'}</td>
                                     <td>{project.scheme?.name || '-'}</td>
+                                    <td>{project.agency?.name_english || '-'}</td>
                                     <td>
                                         {project.status && (
                                             <span className={`status-badge status-${project.status.toLowerCase()}`}>
@@ -331,6 +340,26 @@ function Projects() {
                                 </select>
                             </div>
 
+                            <div className="form-group">
+                                <label htmlFor="agency_id">Agency *</label>
+                                <select
+                                    id="agency_id"
+                                    name="agency_id"
+                                    value={formData.agency_id}
+                                    onChange={handleInputChange}
+                                    required
+                                >
+                                    <option value="">Select Agency</option>
+                                    {agencies.map(agency => (
+                                        <option key={agency.id} value={agency.id}>
+                                            {agency.name_english}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="form-row">
                             <div className="form-group">
                                 <label htmlFor="status">Status</label>
                                 <select

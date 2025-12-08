@@ -18,7 +18,10 @@ function Bills() {
         amount: '',
         bill_date: '',
         is_bill_done: false,
-        remarks: ''
+        remarks: '',
+        HO_number: '',
+        CashBook_number: '',
+        Page_Number: ''
     });
 
     useEffect(() => {
@@ -90,7 +93,10 @@ function Bills() {
                 bill_number: '',
                 amount: '',
                 bill_date: '',
-                remarks: ''
+                remarks: '',
+                HO_number: '',
+                CashBook_number: '',
+                Page_Number: ''
             });
             loadData();
         } catch (error) {
@@ -107,7 +113,10 @@ function Bills() {
             bill_number: bill.bill_number || '',
             amount: bill.amount || '',
             bill_date: bill.bill_date ? new Date(bill.bill_date).toISOString().split('T')[0] : '',
-            remarks: bill.remarks || ''
+            remarks: bill.remarks || '',
+            HO_number: bill.HO_number || '',
+            CashBook_number: bill.CashBook_number || '',
+            Page_Number: bill.Page_Number || ''
         });
         setShowModal(true);
     };
@@ -193,7 +202,10 @@ function Bills() {
                             bill_number: '',
                             amount: '',
                             bill_date: '',
-                            remarks: ''
+                            remarks: '',
+                            HO_number: '',
+                            CashBook_number: '',
+                            Page_Number: ''
                         });
                         setShowModal(true);
                     }}>
@@ -211,6 +223,9 @@ function Bills() {
                                 <th>Project</th>
                                 <th>Amount</th>
                                 <th>Bill Date</th>
+                                <th>HO Number</th>
+                                <th>CashBook Number</th>
+                                <th>Page Number</th>
                                 <th>Status</th>
                                 <th>Remarks</th>
                                 <th>Actions</th>
@@ -223,6 +238,9 @@ function Bills() {
                                     <td>{bill.project?.name_english || '-'}</td>
                                     <td className="amount-cell">{formatCurrency(bill.amount)}</td>
                                     <td>{formatDate(bill.bill_date)}</td>
+                                    <td>{bill.HO_number || '-'}</td>
+                                    <td>{bill.CashBook_number || '-'}</td>
+                                    <td>{bill.Page_Number || '-'}</td>
                                     <td>
                                         <span className={`status-badge ${bill.is_bill_done ? 'status-done' : 'status-pending'}`}>
                                             {bill.is_bill_done ? 'Completed' : 'Pending'}
@@ -332,6 +350,44 @@ function Bills() {
                             />
                         </div>
 
+                        <div className="form-row">
+                            <div className="form-group">
+                                <label htmlFor="HO_number">HO Number</label>
+                                <input
+                                    id="HO_number"
+                                    name="HO_number"
+                                    type="text"
+                                    value={formData.HO_number}
+                                    onChange={handleInputChange}
+                                    placeholder="HO-001"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="CashBook_number">CashBook Number</label>
+                                <input
+                                    id="CashBook_number"
+                                    name="CashBook_number"
+                                    type="text"
+                                    value={formData.CashBook_number}
+                                    onChange={handleInputChange}
+                                    placeholder="CB-001"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="form-group">
+                            <label htmlFor="Page_Number">Page Number</label>
+                            <input
+                                id="Page_Number"
+                                name="Page_Number"
+                                type="text"
+                                value={formData.Page_Number}
+                                onChange={handleInputChange}
+                                placeholder="Page-1"
+                            />
+                        </div>
+
                         <div className="form-group">
                             <label className="checkbox-label">
                                 <input
@@ -381,7 +437,7 @@ function Bills() {
                                 required
                             />
                             <p className="help-text" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
-                                Expected columns: Project Work ID, Bill Number, Amount, Bill Date, Remarks
+                                Expected columns: Project Work ID, Bill Number, Amount, Bill Date, Remarks, HO Number, CashBook Number, Page Number
                             </p>
                             <button
                                 type="button"

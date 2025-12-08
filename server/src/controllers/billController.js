@@ -6,7 +6,7 @@ const xlsx = require('xlsx');
  */
 async function createBill(req, res) {
     try {
-        const { project_id, bill_number, amount, bill_date, is_bill_done, remarks } = req.body;
+        const { project_id, bill_number, amount, bill_date, is_bill_done, remarks, HO_number, CashBook_number, Page_Number } = req.body;
 
         if (!project_id || !bill_number || !amount) {
             return res.status(400).json({ error: 'Project ID, bill number, and amount are required' });
@@ -19,7 +19,10 @@ async function createBill(req, res) {
                 amount,
                 bill_date: bill_date ? new Date(bill_date) : null,
                 is_bill_done,
-                remarks
+                remarks,
+                HO_number,
+                CashBook_number,
+                Page_Number
             },
             include: {
                 project: {
@@ -186,7 +189,10 @@ async function bulkUploadBills(req, res) {
                         amount: String(row['Amount'] || row['amount'] || '0'),
                         bill_date: row['Bill Date'] ? new Date(row['Bill Date']) : undefined,
                         remarks: row['Remarks'] || row['remarks'],
-                        is_bill_done: false
+                        is_bill_done: false,
+                        HO_number: row['HO Number'] || row['HO_number'],
+                        CashBook_number: row['CashBook Number'] || row['CashBook_number'],
+                        Page_Number: row['Page Number'] || row['Page_Number']
                     }
                 });
                 results.success++;
@@ -213,11 +219,11 @@ async function bulkUploadBills(req, res) {
 async function downloadTemplate(req, res) {
     try {
         const wb = xlsx.utils.book_new();
-        const headers = ['Project Work ID', 'Bill Number', 'Amount', 'Bill Date', 'Remarks'];
+        const headers = ['Project Work ID', 'Bill Number', 'Amount', 'Bill Date', 'Remarks', 'HO Number', 'CashBook Number', 'Page Number'];
         const ws = xlsx.utils.aoa_to_sheet([headers]);
 
         // Add sample data
-        xlsx.utils.sheet_add_aoa(ws, [['WORK-001', 'BILL-001', '50000', '2024-03-01', 'First RA Bill']], { origin: -1 });
+        xlsx.utils.sheet_add_aoa(ws, [['WORK-001', 'BILL-001', '50000', '2024-03-01', 'First RA Bill', 'HO-001', 'CB-001', 'Page-1']], { origin: -1 });
 
         xlsx.utils.book_append_sheet(wb, ws, 'Bills');
 

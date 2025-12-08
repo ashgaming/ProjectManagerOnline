@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -13,54 +13,44 @@ model User {
   email         String   @unique
   password_hash String
   agency_id     Int
-  role          String // SUPER_ADMIN, AGENCY_ADMIN, AGENCY_USER, VIEWER
+  role          String
   is_active     Boolean  @default(true)
   created_at    DateTime @default(now())
-
-  agency Agency @relation(fields: [agency_id], references: [id])
+  agency        Agency   @relation(fields: [agency_id], references: [id])
 
   @@map("users")
 }
 
 model Agency {
-  id               Int     @id @default(autoincrement())
-  name_english     String
-  name_marathi     String?
-  short_code       String?
-  type             String // CENTRAL, STATE, DISTRICT, BLOCK
-  parent_agency_id Int?
-
-  // Address fields - bilingual
-  address_english String?
-  address_marathi String?
-  city            String?
-  state           String?
-  pincode         String?
-
-  // Contact information
-  contact_person String?
-  phone          String?
-  email          String?
-
-  // Registration & Tax details
-  license_type        String? // UNREGISTERED, LLP, MSME, PRIVATE_LIMITED, PUBLIC_LIMITED, PARTNERSHIP, PROPRIETORSHIP, GOVERNMENT
+  id                  Int             @id @default(autoincrement())
+  name_english        String
+  name_marathi        String?
+  short_code          String?
+  type                String
+  parent_agency_id    Int?
+  address_english     String?
+  address_marathi     String?
+  city                String?
+  state               String?
+  pincode             String?
+  contact_person      String?
+  phone               String?
+  email               String?
+  license_type        String?
   registration_number String?
   gst_number          String?
   pan_number          String?
-
-  // Banking details
   bank_name           String?
   bank_account_number String?
   bank_ifsc           String?
-
-  is_active  Boolean  @default(true)
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
-
-  parent_agency    Agency?         @relation("AgencyHierarchy", fields: [parent_agency_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  child_agencies   Agency[]        @relation("AgencyHierarchy")
-  users            User[]
-  project_agencies ProjectAgency[]
+  is_active           Boolean         @default(true)
+  created_at          DateTime        @default(now())
+  updated_at          DateTime        @updatedAt
+  parent_agency       Agency?         @relation("AgencyHierarchy", fields: [parent_agency_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  child_agencies      Agency[]        @relation("AgencyHierarchy")
+  primary_projects    Project[]       @relation("PrimaryAgency")
+  project_agencies    ProjectAgency[]
+  users               User[]
 
   @@map("agency")
 }
@@ -70,35 +60,35 @@ model Scheme {
   name        String
   code        String    @unique
   description String?
-  amount      String? // Changed from Decimal to String for SQLite
+  amount      String?
   date        DateTime?
   status      String?
   created_at  DateTime  @default(now())
   updated_at  DateTime  @updatedAt
-
-  projects Project[]
+  projects    Project[]
 
   @@map("scheme")
 }
 
 model Project {
-  id             Int       @id @default(autoincrement())
+  id             Int             @id @default(autoincrement())
   scheme_id      Int?
+  agency_id      Int?
   name_english   String
   name_marathi   String?
-  work_id        String?   @unique
+  work_id        String?         @unique
   tender_number  String?
-  estimated_cost String? // Changed from Decimal to String for SQLite
+  estimated_cost String?
   status         String?
   start_date     DateTime?
   end_date       DateTime?
-  created_at     DateTime  @default(now())
-  updated_at     DateTime  @updatedAt
-
-  scheme   Scheme?         @relation(fields: [scheme_id], references: [id])
-  fds      FD[]
-  bills    Bill[]
-  agencies ProjectAgency[]
+  created_at     DateTime        @default(now())
+  updated_at     DateTime        @updatedAt
+  bills          Bill[]
+  fds            FD[]
+  agency         Agency?         @relation("PrimaryAgency", fields: [agency_id], references: [id])
+  scheme         Scheme?         @relation(fields: [scheme_id], references: [id])
+  agencies       ProjectAgency[]
 
   @@map("project")
 }
@@ -110,9 +100,8 @@ model ProjectAgency {
   role       String?
   start_date DateTime?
   end_date   DateTime?
-
-  project Project @relation(fields: [project_id], references: [id])
-  agency  Agency  @relation(fields: [agency_id], references: [id])
+  agency     Agency    @relation(fields: [agency_id], references: [id])
+  project    Project   @relation(fields: [project_id], references: [id])
 
   @@map("project_agency")
 }
@@ -125,33 +114,34 @@ model FD {
   bank_name         String?
   branch            String?
   ifsc_code         String?
-  principal_amount  String // Changed from Decimal to String for SQLite
-  interest_rate     String? // Changed from Decimal to String for SQLite
+  principal_amount  String
+  interest_rate     String?
   start_date        DateTime?
   maturity_date     DateTime?
-  maturity_amount   String? // Changed from Decimal to String for SQLite
+  maturity_amount   String?
   status            String?
   remarks           String?
   created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt
-
-  project Project @relation(fields: [project_id], references: [id])
+  project           Project   @relation(fields: [project_id], references: [id])
 
   @@map("fd")
 }
 
 model Bill {
-  id           Int       @id @default(autoincrement())
-  project_id   Int
-  bill_number  String
-  amount       String // Changed from Decimal to String for SQLite
-  bill_date    DateTime?
-  is_bill_done Boolean   @default(false)
-  remarks      String?
-  created_at   DateTime  @default(now())
-  updated_at   DateTime  @updatedAt
-
-  project Project @relation(fields: [project_id], references: [id])
+  id              Int       @id @default(autoincrement())
+  project_id      Int
+  bill_number     String
+  amount          String
+  bill_date       DateTime?
+  is_bill_done    Boolean   @default(false)
+  remarks         String?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  CashBook_number String?
+  HO_number       String?
+  Page_Number     String?
+  project         Project   @relation(fields: [project_id], references: [id])
 
   @@map("bill")
 }

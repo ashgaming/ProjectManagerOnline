@@ -6,7 +6,7 @@ const xlsx = require('xlsx');
  */
 async function createProject(req, res) {
     try {
-        const { scheme_id, name_english, name_marathi, work_id, tender_number, estimated_cost, status, start_date, end_date, agency_ids } = req.body;
+        const { scheme_id, agency_id, name_english, name_marathi, work_id, tender_number, estimated_cost, status, start_date, end_date, agency_ids } = req.body;
 
         if (!name_english) {
             return res.status(400).json({ error: 'Project name is required' });
@@ -26,6 +26,7 @@ async function createProject(req, res) {
         const project = await prisma.project.create({
             data: {
                 scheme_id,
+                agency_id: agency_id || req.user.agencyId,
                 name_english,
                 name_marathi,
                 work_id,
@@ -40,6 +41,7 @@ async function createProject(req, res) {
             },
             include: {
                 scheme: true,
+                agency: true,
                 agencies: {
                     include: { agency: true }
                 }
@@ -70,6 +72,7 @@ async function getProjects(req, res) {
             },
             include: {
                 scheme: true,
+                agency: true,
                 agencies: {
                     include: { agency: true }
                 },
@@ -106,6 +109,7 @@ async function getProjectById(req, res) {
             },
             include: {
                 scheme: true,
+                agency: true,
                 agencies: {
                     include: { agency: true }
                 },
@@ -141,11 +145,17 @@ async function updateProject(req, res) {
             updateData.end_date = new Date(updateData.end_date);
         }
 
+        // Parse agency_id as integer if present
+        if (updateData.agency_id) {
+            updateData.agency_id = parseInt(updateData.agency_id);
+        }
+
         const project = await prisma.project.update({
             where: { id: parseInt(id) },
             data: updateData,
             include: {
                 scheme: true,
+                agency: true,
                 agencies: {
                     include: { agency: true }
                 }
@@ -322,6 +332,7 @@ async function getProjectByWorkId(req, res) {
             },
             include: {
                 scheme: true,
+                agency: true,
                 agencies: {
                     include: { agency: true }
                 }
