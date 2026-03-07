@@ -1,18 +1,24 @@
 :root {
   /* Color Palette - Premium & Modern */
-  --primary-color: #2563eb; /* Royal Blue */
+  --primary-color: #2563eb;
+  /* Royal Blue */
   --primary-hover: #1d4ed8;
-  --secondary-color: #475569; /* Slate */
-  --accent-color: #0ea5e9; /* Sky Blue */
-  --background-color: #f8fafc; /* Very Light Blue/Grey */
+  --secondary-color: #475569;
+  /* Slate */
+  --accent-color: #0ea5e9;
+  /* Sky Blue */
+  --background-color: #f8fafc;
+  /* Very Light Blue/Grey */
   --surface-color: #ffffff;
-  --text-primary: #1e293b; /* Slate 800 */
-  --text-secondary: #64748b; /* Slate 500 */
+  --text-primary: #1e293b;
+  /* Slate 800 */
+  --text-secondary: #64748b;
+  /* Slate 500 */
   --border-color: #e2e8f0;
   --success-color: #10b981;
   --warning-color: #f59e0b;
   --error-color: #ef4444;
-  
+
   /* Spacing */
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -24,7 +30,7 @@
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
   --radius-lg: 1rem;
-  
+
   /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
@@ -99,4 +105,9 @@ button {
 .btn-outline:hover {
   background-color: var(--background-color);
   border-color: var(--secondary-color);
+}
+
+.btn-icon {
+  padding: 0.5rem !important;
+  aspect-ratio: 1;
 }

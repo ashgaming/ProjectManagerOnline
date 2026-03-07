@@ -6,10 +6,12 @@ import SignUp from './pages/SignUp';
 import Dashboard from './pages/Dashboard';
 import Agencies from './pages/Agencies';
 import Schemes from './pages/Schemes';
+import SchemesWorks from './pages/SchemesWorks';
 import Projects from './pages/Projects';
 import FDs from './pages/FDs';
 import Bills from './pages/Bills';
 import MainLayout from './layouts/MainLayout';
+import ProjectInfo from './pages/ProjectInfo';
 
 const NotFound = () => <div className="container"><h1>404 Not Found</h1></div>;
 
@@ -39,7 +41,9 @@ function AppRoutes() {
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="agencies" element={<Agencies />} />
         <Route path="schemes" element={<Schemes />} />
+        <Route path="schemes/:id" element={<SchemesWorks />} />
         <Route path="projects" element={<Projects />} />
+        <Route path="projects/:id" element={<ProjectInfo />} />
         <Route path="fds" element={<FDs />} />
         <Route path="bills" element={<Bills />} />
       </Route>

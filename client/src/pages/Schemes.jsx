@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
+import { Eye, Edit, Trash2 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import Modal from '../components/Modal';
 import './Schemes.css';
 
 function Schemes() {
+    const navigate = useNavigate();
     const [schemes, setSchemes] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
@@ -178,17 +181,26 @@ function Schemes() {
                                     <td>
                                         <div style={{ display: 'flex', gap: '0.5rem' }}>
                                             <button
-                                                className="btn btn-sm btn-secondary"
-                                                onClick={() => handleEdit(scheme)}
+                                                className="btn btn-sm btn-icon btn-primary"
+                                                onClick={() => navigate(`/schemes/${scheme.id}`)}
+                                                title="View Scheme"
                                             >
-                                                Edit
+                                                <Eye size={16} />
                                             </button>
                                             <button
-                                                className="btn btn-sm btn-danger"
+                                                className="btn btn-sm btn-icon btn-secondary"
+                                                onClick={() => handleEdit(scheme)}
+                                                title="Edit Scheme"
+                                            >
+                                                <Edit size={16} />
+                                            </button>
+                                            <button
+                                                className="btn btn-sm btn-icon btn-danger"
                                                 onClick={() => handleDelete(scheme.id)}
                                                 style={{ backgroundColor: '#fee2e2', color: '#dc2626', border: 'none' }}
+                                                title="Delete Scheme"
                                             >
-                                                Delete
+                                                <Trash2 size={16} />
                                             </button>
                                         </div>
                                     </td>

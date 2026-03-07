@@ -16,7 +16,7 @@ function MainLayout() {
         <div className="main-layout">
             <aside className="sidebar">
                 <div className="sidebar-header">
-                    <h2>Project Warp</h2>
+                    <h2>Tender Manager</h2>
                     <p className="user-agency">{user?.agency?.name}</p>
                 </div>
 

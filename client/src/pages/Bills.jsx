@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Edit, Trash2 } from 'lucide-react';
 import api from '../api/client';
 import Modal from '../components/Modal';
 import './Bills.css';
@@ -248,18 +249,20 @@ function Bills() {
                                     </td>
                                     <td className="remarks-cell">{bill.remarks || '-'}</td>
                                     <td>
-                                        <div className="action-buttons">
+                                        <div className="action-buttons flex gap-2">
                                             <button
-                                                className="btn btn-sm btn-secondary"
+                                                className="btn btn-sm btn-icon btn-secondary"
                                                 onClick={() => handleEdit(bill)}
+                                                title="Edit Bill"
                                             >
-                                                Edit
+                                                <Edit size={16} />
                                             </button>
                                             <button
-                                                className="btn btn-sm btn-danger"
+                                                className="btn btn-sm btn-icon btn-danger"
                                                 onClick={() => handleDelete(bill.id)}
+                                                title="Delete Bill"
                                             >
-                                                Delete
+                                                <Trash2 size={16} />
                                             </button>
                                         </div>
                                     </td>

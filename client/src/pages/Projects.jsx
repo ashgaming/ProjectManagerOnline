@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ExternalLink, Edit, Trash2 } from 'lucide-react';
 import api from '../api/client';
 import Modal from '../components/Modal';
 import './Projects.css';
@@ -105,6 +106,12 @@ function Projects() {
         });
         setShowModal(true);
     };
+
+
+    const handleOpen = (project) => {
+        window.open(`/projects/${project.id}`, '_blank');
+    };
+
 
     const handleDelete = async (id) => {
         if (window.confirm('Are you sure you want to delete this project?')) {
@@ -238,18 +245,27 @@ function Projects() {
                                     <td className="text-center">{project._count?.fds || 0}</td>
                                     <td className="text-center">{project._count?.bills || 0}</td>
                                     <td>
-                                        <div className="action-buttons">
+                                        <div className="action-buttons flex flex-auto gap-2">
                                             <button
-                                                className="btn btn-sm btn-secondary"
-                                                onClick={() => handleEdit(project)}
+                                                className="btn btn-sm btn-icon btn-primary"
+                                                onClick={() => handleOpen(project)}
+                                                title="Open Project"
                                             >
-                                                Edit
+                                                <ExternalLink size={16} />
                                             </button>
                                             <button
-                                                className="btn btn-sm btn-danger"
-                                                onClick={() => handleDelete(project.id)}
+                                                className="btn btn-sm btn-icon btn-secondary"
+                                                onClick={() => handleEdit(project)}
+                                                title="Edit Project"
                                             >
-                                                Delete
+                                                <Edit size={16} />
+                                            </button>
+                                            <button
+                                                className="btn btn-sm btn-icon btn-danger"
+                                                onClick={() => handleDelete(project.id)}
+                                                title="Delete Project"
+                                            >
+                                                <Trash2 size={16} />
                                             </button>
                                         </div>
                                     </td>

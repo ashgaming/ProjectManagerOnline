@@ -8,6 +8,9 @@ async function createProject(req, res) {
     try {
         const { scheme_id, agency_id, name_english, name_marathi, work_id, tender_number, estimated_cost, status, start_date, end_date, agency_ids } = req.body;
 
+
+
+        console.log('hit')
         if (!name_english) {
             return res.status(400).json({ error: 'Project name is required' });
         }
@@ -26,7 +29,7 @@ async function createProject(req, res) {
         const project = await prisma.project.create({
             data: {
                 scheme_id,
-                agency_id: agency_id || req.user.agencyId,
+                agency_id: parseInt(agency_id)   || req.user.agencyId,
                 name_english,
                 name_marathi,
                 work_id,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Edit } from 'lucide-react';
 import api from '../api/client';
 import Modal from '../components/Modal';
 import './Agencies.css';
@@ -178,7 +179,7 @@ function Agencies() {
                                 onClick={() => handleOpenModal(agency)}
                                 title="Edit agency"
                             >
-                                ✏️
+                                <Edit size={18} />
                             </button>
                         </div>
                         <div className="agency-details">

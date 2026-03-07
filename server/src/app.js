@@ -19,6 +19,7 @@ const schemeRoutes = require('./routes/schemeRoutes');
 const projectRoutes = require('./routes/projectRoutes');
 const fdRoutes = require('./routes/fdRoutes');
 const billRoutes = require('./routes/billRoutes');
+const prepareDocumentRoutes = require('./routes/prepareDocumentRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/agencies', agencyRoutes);
@@ -26,6 +27,7 @@ app.use('/api/schemes', schemeRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/fds', fdRoutes);
 app.use('/api/bills', billRoutes);
+app.use('/api/document', prepareDocumentRoutes);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

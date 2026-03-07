@@ -1,9 +1,20 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+import axios from 'axios';
 
 class ApiClient {
     constructor() {
         this.baseURL = API_BASE_URL;
         this.token = localStorage.getItem('token');
+        this.axios = axios.create({
+            baseURL: API_BASE_URL,
+        });
+        // Attach token automatically
+        this.axios.interceptors.request.use((config) => {
+            if (this.token) {
+                config.headers.Authorization = `Bearer ${this.token}`;
+            }
+            return config;
+        });
     }
 
     setToken(token) {
@@ -279,6 +290,18 @@ class ApiClient {
         return this.request(`/bills/${id}`, {
             method: 'DELETE'
         });
+    }
+
+    async generateTestingLetter(id, service) {
+        const response = await this.axios.post(
+            "/document/generate-Letter",
+            { id, service },
+            {
+                responseType: "blob", // 🚀 THIS IS THE KEY
+            }
+        );
+
+        return response.data; // This will be a Blob automatically
     }
 }
 

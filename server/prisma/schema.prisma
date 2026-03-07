@@ -145,3 +145,20 @@ model Bill {
 
   @@map("bill")
 }
+
+model Fedration {
+  id              Int       @id @default(autoincrement())
+  projectId       Int       // snake_case convention for DB columns
+  billNumber      String
+  kavasNumber     String    // Fixed camelCase consistency
+  vatapsabhaNumber String   // Fixed camelCase consistency
+  javakNumber     String
+  fedDate         DateTime? // Fixed camelCase consistency
+  pramaDate       DateTime?
+  remarks         String?
+  
+  // Relation field
+  project         Project   @relation(fields: [projectId], references: [id])
+  
+  @@map("fedration")
+}
