@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgres"
   url      = env("DATABASE_URL")
 }
 
@@ -16,7 +16,7 @@ model User {
   role          String
   is_active     Boolean  @default(true)
   created_at    DateTime @default(now())
-  agency        Agency   @relation(fields: [agency_id], references: [id])
+  agency        Agency?   @relation(fields: [agency_id], references: [id])
 
   @@map("users")
 }
@@ -86,6 +86,7 @@ model Project {
   updated_at     DateTime        @updatedAt
   bills          Bill[]
   fds            FD[]
+  fedrations     Fedration[]
   agency         Agency?         @relation("PrimaryAgency", fields: [agency_id], references: [id])
   scheme         Scheme?         @relation(fields: [scheme_id], references: [id])
   agencies       ProjectAgency[]

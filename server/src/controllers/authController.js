@@ -10,64 +10,75 @@ async function register(req, res) {
     try {
         const { name, email, password, agency_id, role } = req.body;
 
-        if (!name || !email || !password || !agency_id) {
-            return res.status(400).json({ error: 'Name, email, password, and agency are required' });
+        console.log('Register request body:', req.body);
+
+        const isAdminRole = role === 'AGENCY_ADMIN';
+
+        // Validate required fields
+        if (!name || !email || !password || (!isAdminRole && !agency_id)) {
+            const missing = isAdminRole
+                ? 'Name, email, and password are required'
+                : 'Name, email, password, and agency are required';
+            return res.status(400).json({ error: missing });
         }
 
         // Check if user already exists
-        const existingUser = await prisma.user.findUnique({
-            where: { email }
-        });
-
+        const existingUser = await prisma.user.findUnique({ where: { email } });
         if (existingUser) {
             return res.status(400).json({ error: 'User with this email already exists' });
         }
 
-        // Verify agency exists
-        const agency = await prisma.agency.findUnique({
-            where: { id: parseInt(agency_id) },
-            include: {
-                parent_agency: true
+        // Verify agency exists (only required for non-admin roles)
+        let agency = null;
+        if (!isAdminRole) {
+            const agencyIdInt = parseInt(agency_id, 10);
+            if (Number.isNaN(agencyIdInt)) {
+                return res.status(400).json({ error: 'Invalid agency' });
             }
-        });
 
-        if (!agency) {
-            return res.status(400).json({ error: 'Invalid agency' });
+            agency = await prisma.agency.findUnique({
+                where: { id: agencyIdInt },
+                include: { parent_agency: true }
+            });
+
+            if (!agency) {
+                return res.status(400).json({ error: 'Invalid agency' });
+            }
         }
 
         // Hash password
         const password_hash = await bcrypt.hash(password, 10);
 
-        // Create user with default role if not provided
+        const userInclude = !isAdminRole
+            ? { agency: { include: { parent_agency: true } } }
+            : {};
+
+        // Create user
         const user = await prisma.user.create({
             data: {
                 name,
                 email,
                 password_hash,
-                agency_id: parseInt(agency_id),
+                agency_id: isAdminRole ? null : parseInt(agency_id, 10),
                 role: role || 'AGENCY_USER',
                 is_active: true
             },
-            include: {
-                agency: {
-                    include: {
-                        parent_agency: true
-                    }
-                }
-            }
+            include: userInclude
         });
 
-        // Determine if parent agency
-        const isParentAgency = !user.agency.parent_agency_id;
+        // Determine if parent agency (admins have no agency context)
+        const isParentAgency = isAdminRole ? false : !user.agency.parent_agency_id;
 
-        // Get allowed agency IDs
-        const allowedAgencyIds = await getAllowedAgencyIds(user.agency_id);
+        // Get allowed agency IDs (admins may need a different resolution path)
+        const allowedAgencyIds = isAdminRole
+            ? []
+            : await getAllowedAgencyIds(user.agency_id);
 
         // Generate token
         const token = generateToken({
             userId: user.id,
             email: user.email,
-            agencyId: user.agency_id,
+            agencyId: user.agency_id || null,
             role: user.role,
             isParentAgency,
             allowedAgencyIds
@@ -81,7 +92,7 @@ async function register(req, res) {
                 email: user.email,
                 role: user.role,
                 agencyId: user.agency_id,
-                agencyName: user.agency.name_english,
+                agencyName: user.agency ? user.agency.name_english : null,
                 isParentAgency,
                 allowedAgencyIds
             }
